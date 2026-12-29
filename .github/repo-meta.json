@@ -1,0 +1,25 @@
+{
+  "description": "AI Visibility Analyst Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It builds a fixed question set that tests whether AI answer engines name, cite and describe a brand correctly, then scores the saved answers into share of voice, citation rate and accuracy figures that compare month. Free under Apache-2.0.",
+  "homepage": "https://github.com/bhaweshtibrewal/xtarvrse-skills",
+  "topics": [
+    "ai-visibility",
+    "geo",
+    "aeo",
+    "ai-search",
+    "llm-seo",
+    "brand-monitoring",
+    "ai-visibility-analyst",
+    "agent-skills",
+    "claude-skills",
+    "claude-code-skill",
+    "agents-md",
+    "codex-skills",
+    "chatgpt-skills",
+    "gemini-skills",
+    "cursor-skills",
+    "copilot-skills",
+    "ai-agent-skills",
+    "xtarvrse"
+  ],
+  "social_preview": "assets/social-preview.png"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "ai-visibility-analyst-agent",
+  "description": "Builds a fixed question set that tests whether AI answer engines name, cite and describe a brand correctly, then scores the saved answers into share of voice, citation rate and accuracy figures that compare month to month. Owns the crew's monthly AI-answer run and its CSV schema. Use when asked whether AI assistants mention or recommend a brand, to run the monthly AI visibility check, to see which rivals get named instead or to measure how widespread a wrong AI answer is. Not for page fixes or content plans (use seo-specialist-agent or ai-search-strategist-agent).",
+  "version": "0.1.0",
+  "author": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "homepage": "https://github.com/bhaweshtibrewal/ai-visibility-analyst-agent",
+  "repository": "https://github.com/bhaweshtibrewal/ai-visibility-analyst-agent",
+  "license": "Apache-2.0",
+  "keywords": ["seo", "agent skill", "xtarvrse"]
+}
