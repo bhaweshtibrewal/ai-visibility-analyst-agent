@@ -129,27 +129,27 @@
 <line x1="691.0" y1="348.3" x2="876.8" y2="131.1" stroke="#E8B25B" stroke-opacity="0.35" stroke-width="1.2"/>
 <line x1="792.4" y1="52.7" x2="744.4" y2="51.5" stroke="#E8B25B" stroke-opacity="0.35" stroke-width="1.2"/>
 <line x1="792.4" y1="52.7" x2="876.8" y2="131.1" stroke="#E8B25B" stroke-opacity="0.35" stroke-width="1.2"/>
-<circle cx="1105.2" cy="162.6" r="20" fill="url(#halo)"/>
+<circle cx="1105.2" cy="162.6" r="20" fill="#E8B25B" fill-opacity=".14"/>
 <circle cx="1105.2" cy="162.6" r="4.2" fill="#E8B25B"/>
-<circle cx="1105.2" cy="162.6" r="9" fill="none" stroke="#E8B25B" stroke-opacity=".45"/>
-<circle cx="927.2" cy="249.2" r="20" fill="url(#halo)"/>
+<circle cx="1105.2" cy="162.6" r="9" fill="none" stroke="#E8B25B" stroke-opacity=".5"/>
+<circle cx="927.2" cy="249.2" r="20" fill="#E8B25B" fill-opacity=".14"/>
 <circle cx="927.2" cy="249.2" r="4.2" fill="#E8B25B"/>
-<circle cx="927.2" cy="249.2" r="9" fill="none" stroke="#E8B25B" stroke-opacity=".45"/>
-<circle cx="744.4" cy="51.5" r="20" fill="url(#halo)"/>
+<circle cx="927.2" cy="249.2" r="9" fill="none" stroke="#E8B25B" stroke-opacity=".5"/>
+<circle cx="744.4" cy="51.5" r="20" fill="#E8B25B" fill-opacity=".14"/>
 <circle cx="744.4" cy="51.5" r="4.2" fill="#E8B25B"/>
-<circle cx="744.4" cy="51.5" r="9" fill="none" stroke="#E8B25B" stroke-opacity=".45"/>
-<circle cx="876.8" cy="131.1" r="20" fill="url(#halo)"/>
+<circle cx="744.4" cy="51.5" r="9" fill="none" stroke="#E8B25B" stroke-opacity=".5"/>
+<circle cx="876.8" cy="131.1" r="20" fill="#E8B25B" fill-opacity=".14"/>
 <circle cx="876.8" cy="131.1" r="4.2" fill="#E8B25B"/>
-<circle cx="876.8" cy="131.1" r="9" fill="none" stroke="#E8B25B" stroke-opacity=".45"/>
-<circle cx="977.9" cy="139.8" r="20" fill="url(#halo)"/>
+<circle cx="876.8" cy="131.1" r="9" fill="none" stroke="#E8B25B" stroke-opacity=".5"/>
+<circle cx="977.9" cy="139.8" r="20" fill="#E8B25B" fill-opacity=".14"/>
 <circle cx="977.9" cy="139.8" r="4.2" fill="#E8B25B"/>
-<circle cx="977.9" cy="139.8" r="9" fill="none" stroke="#E8B25B" stroke-opacity=".45"/>
-<circle cx="691.0" cy="348.3" r="20" fill="url(#halo)"/>
+<circle cx="977.9" cy="139.8" r="9" fill="none" stroke="#E8B25B" stroke-opacity=".5"/>
+<circle cx="691.0" cy="348.3" r="20" fill="#E8B25B" fill-opacity=".14"/>
 <circle cx="691.0" cy="348.3" r="4.2" fill="#E8B25B"/>
-<circle cx="691.0" cy="348.3" r="9" fill="none" stroke="#E8B25B" stroke-opacity=".45"/>
-<circle cx="792.4" cy="52.7" r="20" fill="url(#halo)"/>
+<circle cx="691.0" cy="348.3" r="9" fill="none" stroke="#E8B25B" stroke-opacity=".5"/>
+<circle cx="792.4" cy="52.7" r="20" fill="#E8B25B" fill-opacity=".14"/>
 <circle cx="792.4" cy="52.7" r="4.2" fill="#E8B25B"/>
-<circle cx="792.4" cy="52.7" r="9" fill="none" stroke="#E8B25B" stroke-opacity=".45"/>
+<circle cx="792.4" cy="52.7" r="9" fill="none" stroke="#E8B25B" stroke-opacity=".5"/>
 <circle cx="804.1" cy="270.6" r="0.7" fill="#7C776E" fill-opacity=".5"/>
 <circle cx="1279.2" cy="171.0" r="1.1" fill="#7C776E" fill-opacity=".5"/>
 <circle cx="447.8" cy="47.0" r="0.5" fill="#7C776E" fill-opacity=".5"/>
@@ -213,9 +213,9 @@
 <rect width="1280" height="400" fill="url(#fade)"/>
 </g>
 <rect x=".5" y=".5" width="1279" height="399" rx="18" fill="none" stroke="#2A2A31"/>
-<rect x="56" y="52" width="305" height="30" rx="15" fill="#15151A" stroke="#2A2A31"/>
+<rect x="56" y="52" width="431" height="30" rx="15" fill="#15151A" stroke="#2A2A31"/>
 <circle cx="73" cy="67" r="4.5" fill="#E8B25B"/>
-<text x="87" y="72" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" letter-spacing="1.4" fill="#B9B4AA">XTARVRSE SKILLS  ·  MARKETING</text>
+<text x="87" y="72" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" letter-spacing="1.4" fill="#B9B4AA">BHAWESH TIBREWAL  ·  AI AGENT  ·  MARKETING</text>
 <text x="53" y="185" font-family="Geist, Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="48" font-weight="700" letter-spacing="-1.4" fill="#F6F3EC">AI Visibility Analyst Agent</text>
 <text x="56" y="229" font-family="Geist, Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" fill="#B9B4AA">Score how AI answer engines name and cite your brand each month</text>
 <rect x="56.5" y="303.5" width="624" height="41" rx="20" fill="#15151A" stroke="#2A2A31"/>
