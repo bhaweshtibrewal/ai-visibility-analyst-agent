@@ -1,6 +1,6 @@
 {
   "description": "AI Visibility Analyst Agent: a free, open-source AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It builds a fixed question set that tests whether AI answer engines name, cite and describe a brand correctly, then scores the saved answers into share of voice. Apache-2.0.",
-  "homepage": "https://bhaweshtibrewal.github.io/xtarvrse-skills/ai-visibility-analyst-agent/",
+  "homepage": "https://bhaweshtibrewal.com/ai-agents/ai-visibility-analyst-agent/",
   "topics": [
     "ai-visibility",
     "geo",
