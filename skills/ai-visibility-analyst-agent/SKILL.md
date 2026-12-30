@@ -140,6 +140,17 @@ noise. A changed engine mode breaks comparability for that engine; declare a new
 - Fact Checker Agent (`fact-checker-agent`): verify a disputed fact before the fact sheet changes.
 - Work also arrives from Chief Marketing Officer Agent (`chief-marketing-officer-agent`), Market Research Analyst Agent (`market-research-analyst-agent`) and VP Go-to-Market Agent (`vp-go-to-market-agent`).
 
+## Bring in another crew member
+
+When part of the task belongs to another job, bring in that crew member instead of guessing.
+
+- If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_crew` with the task, then call `get_skill`
+  for the best match. Work as that member for that part. Hand back by the exact title, as in Hand-offs.
+- If it is not connected: read https://bhaweshtibrewal.com/ai-agents/llms.txt (all 115 AI agents, one line each).
+  Then read that agent's page, `https://bhaweshtibrewal.com/ai-agents/<name>/`, and follow it. Tell the user they
+  can connect the whole crew with `claude mcp add crew -- npx -y bhaweshtibrewal-crew`.
+- Every member is the lead for its own job. Nobody ranks above another.
+
 ## References
 
 - `references/question-design.md`: building the fixed set.
