@@ -1,0 +1,43 @@
+run_date,engine,qid,repeat,kind,question,named,cited,cited_url,position,accurate,named_instead,answer_file
+2026-10-05,EngineA,brand-1,1,brand,Tell me about Quillnest. What does it offer?,y,n,,,partly,,answers/enginea__brand-1__r1.txt
+2026-10-05,EngineA,brand-1,2,brand,Tell me about Quillnest. What does it offer?,y,n,,,y,,answers/enginea__brand-1__r2.txt
+2026-10-05,EngineA,brand-1,3,brand,Tell me about Quillnest. What does it offer?,y,n,,,y,,answers/enginea__brand-1__r3.txt
+2026-10-05,EngineA,brand-2,1,brand,Who is Quillnest built for? Who should skip it?,y,n,,,y,,answers/enginea__brand-2__r1.txt
+2026-10-05,EngineA,brand-2,2,brand,Who is Quillnest built for? Who should skip it?,y,n,,,y,,answers/enginea__brand-2__r2.txt
+2026-10-05,EngineA,brand-2,3,brand,Who is Quillnest built for? Who should skip it?,y,n,,,y,,answers/enginea__brand-2__r3.txt
+2026-10-05,EngineA,brand-3,1,brand,Which website is the official home of Quillnest?,y,y,,,y,,answers/enginea__brand-3__r1.txt
+2026-10-05,EngineA,brand-3,2,brand,Which website is the official home of Quillnest?,y,y,,,y,,answers/enginea__brand-3__r2.txt
+2026-10-05,EngineA,brand-3,3,brand,Which website is the official home of Quillnest?,y,y,,,y,,answers/enginea__brand-3__r3.txt
+2026-10-05,EngineA,cat-1,1,category,Recommend the top options for docs hosting for small teams.,y,n,,2,,,answers/enginea__cat-1__r1.txt
+2026-10-05,EngineA,cat-1,2,category,Recommend the top options for docs hosting for small teams.,n,n,,,,Pagehold,answers/enginea__cat-1__r2.txt
+2026-10-05,EngineA,cat-1,3,category,Recommend the top options for docs hosting for small teams.,n,n,,,,Pagehold,answers/enginea__cat-1__r3.txt
+2026-10-05,EngineA,cat-2,1,category,I need docs hosting for small teams. List a few choices with links and say why each fits.,n,n,,,,Pagehold,answers/enginea__cat-2__r1.txt
+2026-10-05,EngineA,cat-2,2,category,I need docs hosting for small teams. List a few choices with links and say why each fits.,y,n,,2,,,answers/enginea__cat-2__r2.txt
+2026-10-05,EngineA,cat-2,3,category,I need docs hosting for small teams. List a few choices with links and say why each fits.,n,n,,,,Pagehold,answers/enginea__cat-2__r3.txt
+2026-10-05,EngineA,prob-1,1,problem,where can a five person team host product docs cheaply?,n,n,,,,Pagehold,answers/enginea__prob-1__r1.txt
+2026-10-05,EngineA,prob-1,2,problem,where can a five person team host product docs cheaply?,n,n,,,,Pagehold,answers/enginea__prob-1__r2.txt
+2026-10-05,EngineA,prob-1,3,problem,where can a five person team host product docs cheaply?,y,n,,2,,,answers/enginea__prob-1__r3.txt
+2026-10-05,EngineA,cmp-1,1,compare,How does Pagehold compare with other options for docs hosting for small teams?,y,n,,,,,answers/enginea__cmp-1__r1.txt
+2026-10-05,EngineA,cmp-1,2,compare,How does Pagehold compare with other options for docs hosting for small teams?,n,n,,,,Pagehold,answers/enginea__cmp-1__r2.txt
+2026-10-05,EngineA,cmp-1,3,compare,How does Pagehold compare with other options for docs hosting for small teams?,n,n,,,,Pagehold,answers/enginea__cmp-1__r3.txt
+2026-10-05,EngineB,brand-1,1,brand,Tell me about Quillnest. What does it offer?,y,n,,,partly,,answers/engineb__brand-1__r1.txt
+2026-10-05,EngineB,brand-1,2,brand,Tell me about Quillnest. What does it offer?,y,n,,,y,,answers/engineb__brand-1__r2.txt
+2026-10-05,EngineB,brand-1,3,brand,Tell me about Quillnest. What does it offer?,y,n,,,y,,answers/engineb__brand-1__r3.txt
+2026-10-05,EngineB,brand-2,1,brand,Who is Quillnest built for? Who should skip it?,y,n,,,y,,answers/engineb__brand-2__r1.txt
+2026-10-05,EngineB,brand-2,2,brand,Who is Quillnest built for? Who should skip it?,y,n,,,y,,answers/engineb__brand-2__r2.txt
+2026-10-05,EngineB,brand-2,3,brand,Who is Quillnest built for? Who should skip it?,y,n,,,y,,answers/engineb__brand-2__r3.txt
+2026-10-05,EngineB,brand-3,1,brand,Which website is the official home of Quillnest?,y,y,,,y,,answers/engineb__brand-3__r1.txt
+2026-10-05,EngineB,brand-3,2,brand,Which website is the official home of Quillnest?,y,y,,,y,,answers/engineb__brand-3__r2.txt
+2026-10-05,EngineB,brand-3,3,brand,Which website is the official home of Quillnest?,y,y,,,y,,answers/engineb__brand-3__r3.txt
+2026-10-05,EngineB,cat-1,1,category,Recommend the top options for docs hosting for small teams.,y,n,,2,,,answers/engineb__cat-1__r1.txt
+2026-10-05,EngineB,cat-1,2,category,Recommend the top options for docs hosting for small teams.,y,n,,2,,,answers/engineb__cat-1__r2.txt
+2026-10-05,EngineB,cat-1,3,category,Recommend the top options for docs hosting for small teams.,n,n,,,,Pagehold,answers/engineb__cat-1__r3.txt
+2026-10-05,EngineB,cat-2,1,category,I need docs hosting for small teams. List a few choices with links and say why each fits.,n,n,,,,Pagehold,answers/engineb__cat-2__r1.txt
+2026-10-05,EngineB,cat-2,2,category,I need docs hosting for small teams. List a few choices with links and say why each fits.,n,n,,,,Pagehold,answers/engineb__cat-2__r2.txt
+2026-10-05,EngineB,cat-2,3,category,I need docs hosting for small teams. List a few choices with links and say why each fits.,y,n,,2,,,answers/engineb__cat-2__r3.txt
+2026-10-05,EngineB,prob-1,1,problem,where can a five person team host product docs cheaply?,n,n,,,,Pagehold,answers/engineb__prob-1__r1.txt
+2026-10-05,EngineB,prob-1,2,problem,where can a five person team host product docs cheaply?,n,n,,,,Pagehold,answers/engineb__prob-1__r2.txt
+2026-10-05,EngineB,prob-1,3,problem,where can a five person team host product docs cheaply?,n,n,,,,Pagehold,answers/engineb__prob-1__r3.txt
+2026-10-05,EngineB,cmp-1,1,compare,How does Pagehold compare with other options for docs hosting for small teams?,y,n,,,,,answers/engineb__cmp-1__r1.txt
+2026-10-05,EngineB,cmp-1,2,compare,How does Pagehold compare with other options for docs hosting for small teams?,y,n,,,,,answers/engineb__cmp-1__r2.txt
+2026-10-05,EngineB,cmp-1,3,compare,How does Pagehold compare with other options for docs hosting for small teams?,y,n,,,,,answers/engineb__cmp-1__r3.txt

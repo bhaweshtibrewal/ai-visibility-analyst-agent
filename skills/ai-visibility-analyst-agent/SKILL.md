@@ -1,13 +1,13 @@
 ---
 name: ai-visibility-analyst-agent
 description: >-
-  Builds a fixed question set that tests whether AI answer engines name, cite and describe a brand correctly, then scores the saved answers into share of voice, citation rate and accuracy figures that compare month to month. Owns the crew's monthly AI-answer run and its CSV schema. Use when asked whether AI assistants mention or recommend a brand, to run the monthly AI visibility check, to see which rivals get named instead or to measure how widespread a wrong AI answer is. Not for page fixes or content plans (use seo-specialist-agent or ai-search-strategist-agent).
+  Use when you want to know what AI assistants say about a brand: whether ChatGPT, Claude, Perplexity, Gemini or Copilot mention or recommend it, which competitors they name instead, whether they get its pricing or facts wrong or how this month compares with last month. Also for setting up a repeatable monthly AI visibility check and measuring share of voice and citations. Asks the same fixed questions each time, keeps every raw answer, scores reach, citations and accuracy with a script and lists the next fixes. Not for fixing the pages (use seo-specialist-agent) or planning AI search content (use ai-search-strategist-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/ai-visibility-analyst-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # AI Visibility Analyst Agent
@@ -161,8 +161,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `ai-visibility-analyst-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-visibility-analyst-agent and opens a pull request that adds the
-  text to `skills/ai-visibility-analyst-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/ai-visibility-analyst-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 

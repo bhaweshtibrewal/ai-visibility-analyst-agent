@@ -1,0 +1,12 @@
+{
+  "brand": "Quillnest",
+  "category": "docs hosting for small teams",
+  "problem": "where can a five person team host product docs cheaply",
+  "buyer": [],
+  "rival": [
+    "Pagehold"
+  ],
+  "engines": "EngineA,EngineB",
+  "repeats": 3,
+  "planned_on": "2026-10-05"
+}

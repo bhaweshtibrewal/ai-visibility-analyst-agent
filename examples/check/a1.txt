@@ -1,0 +1,4 @@
+Good options for small-team docs:
+1. Pagehold
+2. Quillnest: simple editor, free tier, https://quillnest.example
+3. Sheetwise
