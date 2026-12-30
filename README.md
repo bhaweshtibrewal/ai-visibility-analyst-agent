@@ -21,6 +21,21 @@ Builds a fixed question set that tests whether AI answer engines name, cite and 
 
 It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
+## Use it over MCP
+
+Load this agent, or the whole crew of 114 AI agents, into any MCP client (Claude Code, Claude Desktop, Cursor, Codex,
+Gemini CLI and more) with the free local MCP server [bhaweshtibrewal-crew](https://github.com/bhaweshtibrewal/bhaweshtibrewal-crew).
+It runs on your own machine and checks every file against the hub catalogue.
+
+```bash
+# this agent only
+claude mcp add ai-visibility-analyst -- npx -y bhaweshtibrewal-crew --only ai-visibility-analyst-agent
+# the whole crew
+claude mcp add crew -- npx -y bhaweshtibrewal-crew
+```
+
+Setup lines for other clients are in the [MCP server README](https://github.com/bhaweshtibrewal/bhaweshtibrewal-crew#readme).
+
 ## What it does
 
 1. Plans a fixed set of brand, category, problem, buyer and comparison questions for each engine, asked N times each (`answer_check.py plan --repeats 3`). Next month `--from` reuses the saved flags in `run.json`.
