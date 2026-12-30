@@ -39,12 +39,13 @@ sheet says a free tier exists, so this row is `partly` with the wrong fact quote
 ## score.md (excerpt)
 
 ```text
-| EngineA | 6/12 (50%) | 33% to 67% | | 4/21 (19%) | 2.5 | 1/2/0 | Pagehold (5) | 0 |
+| EngineA | 6/12 (50%) | 25% to 75% | | 4/21 (19%) | 2.5 | 1/2/0 | Pagehold (5) | 0 |
 ```
 
 ## Hand-back
 
-- Reach 50% on non-brand questions, between 33% and 67% across three repeats. One run would have given any of those.
+- Reach 50% on non-brand questions (6 of 12 answers), between 25% and 75% across three repeats (3, 1 and 2 of the 4
+  questions). One run would have given any of those.
 - Wrong fact: "Plans start at a paid tier" (EngineA, 2026-11). The free tier is on the pricing page.
 - Named instead: Pagehold in 5 of 12 answers.
 - Fixes by distance to being named: (1) a plain free-tier line on the pricing page; (2) a comparison page against
