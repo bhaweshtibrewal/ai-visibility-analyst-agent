@@ -2,12 +2,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="AI Visibility Analyst Agent: Score how AI answer engines name and cite your brand each month. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="AI Visibility Analyst Agent: Learn whether AI assistants name you and whether last month's rise was real. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # AI Visibility Analyst Agent: AI agent skill
 
-<h3>Do AI assistants name you, and did that really change since last month?</h3>
+<h3>Learn whether AI assistants name you and whether last month's rise was real.</h3>
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
@@ -15,7 +15,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
-<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="From the worked example: an AI answer that says a product has no free tier, then the correction and who was named instead." width="100%"></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="From the invented worked example: a rise of 17 points looks like success, then the test on every question says it cannot tell." width="100%"></picture></p>
 
 </div>
 
@@ -37,17 +37,25 @@ answers into. No engine is called and no chat is scraped.
 
 ## What it does
 
-<h3>See the change since last month</h3>
+<h3>Named, linked or left out</h3>
 
-<img align="right" src="assets/row-1.svg" alt="See the change since last month: a captured run" width="470">
+<img align="right" src="assets/row-1.svg" alt="Named, linked or left out: a captured run" width="470">
 
 For each AI engine: how often it names you, how that moved and which rival it named instead.
 
 <br clear="all">
 
+<h3>Wrong facts word for word</h3>
+
+<img align="right" src="assets/row-2.svg" alt="Wrong facts word for word: quoted from the worked example" width="470">
+
+A false sentence about you is quoted, with the fact it gets wrong.
+
+<br clear="all">
+
 <h3>A missing answer is not a miss</h3>
 
-<img align="right" src="assets/row-2.svg" alt="A missing answer is not a miss: a captured run" width="470">
+<img align="right" src="assets/row-3.svg" alt="A missing answer is not a miss: a captured run" width="470">
 
 It reads the answers you saved and counts the gaps apart, so a skipped question never lowers your score.
 
@@ -55,13 +63,13 @@ It reads the answers you saved and counts the gaps apart, so a skipped question 
 
 <h3>The same questions every month</h3>
 
-<img align="right" src="assets/row-3.svg" alt="The same questions every month: a captured run" width="470">
+<img align="right" src="assets/row-4.svg" alt="The same questions every month: a captured run" width="470">
 
 One command copies last month's questions and engines into a new sheet, so the numbers can be compared.
 
 <br clear="all">
 
-**What it won't do:** fixing the pages (use the [SEO Specialist Agent](https://github.com/bhaweshtibrewal/seo-specialist-agent)) or planning AI search content (use the [AI Search Strategist Agent](https://github.com/bhaweshtibrewal/ai-search-strategist-agent)).
+**What it won't do:** getting the brand onto the pages that answers rest on (use the [AI Search Strategist Agent](https://github.com/bhaweshtibrewal/ai-search-strategist-agent)) or on-page fixes (use the [SEO Specialist Agent](https://github.com/bhaweshtibrewal/seo-specialist-agent)).
 
 <details>
 <summary><b>Everything it does, in full</b></summary>
