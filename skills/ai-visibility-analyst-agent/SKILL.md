@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/ai-visibility-analyst-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # AI Visibility Analyst Agent
@@ -121,6 +121,11 @@ noise. A changed engine mode breaks comparability for that engine; declare a new
 - `score.md`: per engine reach, reach range across repeats, change, citation rate, average list position, brand
   accuracy and brands named instead.
 - `run.json` and `engine-log.csv`: the exact flags and engine conditions, for next month.
+
+## What the script does not see
+
+`answer_check.py` cannot tell the brand from an ordinary word at the start of a sentence, such as "Aim for clear docs". Read those answers.
+It counts only full links that start with http as cited, not a domain written as plain text.
 
 ## Quality checklist
 

@@ -9,6 +9,10 @@ Subcommands:
     detect  read saved answer files and pre-fill the named, cited and URL columns
     score   summarise a filled sheet, optionally against last month's sheet
 
+A brand name counts as named only in its own spelling. The same letters in another case (brand "Aim", answer "our aim
+is") leave the column empty and the row is listed for a person to judge.
+Exit codes: 0 done, 1 values that could not be read or a file that is already there, 2 nothing was checked.
+
 Examples:
     python3 answer_check.py plan --brand "Example" --category "docs hosting for small teams" \\
         --problem "how do I publish product docs that AI assistants can read" --out runs/2026-02
@@ -19,10 +23,12 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import json
 import datetime as dt
 import re
 import sys
+import urllib.parse
 from collections import Counter
 from pathlib import Path
 
@@ -32,6 +38,35 @@ FIELDS = ["run_date", "engine", "qid", "repeat", "kind", "question", "named", "c
 PLAN_KEYS = ["brand", "category", "problem", "buyer", "rival", "engines", "repeats"]
 LIST_ITEM = re.compile(r"^\s*(?:\d+[.)]|[-*\u2022])\s+")
 REACH_KINDS = {"category", "problem", "buyer", "compare"}
+
+
+YES = {"y", "yes", "true", "1", "x", chr(0x2713), chr(0x2714)}
+NO = {"n", "no", "false", "0", "-", chr(0x2717), chr(0x2718)}
+PARTLY = {"partly", "partial", "partially", "p"}
+
+
+class Stop(Exception):
+    """Nothing could be checked: exit 2 and one line that says why."""
+
+
+def answer(value) -> str:
+    """y, n, partly, '' for an empty cell or '?' for a word nobody can count."""
+    word = (value or "").strip().lower().rstrip(".!,;")
+    return "" if not word else "y" if word in YES else "n" if word in NO else "partly" if word in PARTLY else "?"
+
+
+def read_text(path) -> str:
+    """UTF-8 with or without a byte order mark (Excel writes one), or UTF-16 with one."""
+    raw = Path(path).read_bytes()
+    return raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig", errors="replace")
+
+
+def keep_old(path: Path) -> None:
+    """Move a file that is about to be written again to a dated copy: it can hold judgements made by hand."""
+    if path.exists():
+        copy = path.with_name(f"{path.name}.{dt.datetime.now():%Y-%m-%d-%H%M%S}.bak")
+        path.rename(copy)
+        print(f"old file kept in {copy}", file=sys.stderr)
 
 
 def build_questions(brand: str, category: str, problem: str, buyer: list[str], rivals: list[str]) -> list[tuple]:
@@ -56,7 +91,7 @@ def merge_from(a) -> str:
         src = Path(a.from_run) / "run.json"
         if not src.is_file():
             return f"{src} not found. Plan once with flags; every plan writes run.json."
-        prev = json.loads(src.read_text(encoding="utf-8"))
+        prev = json.loads(read_text(src))
         for k in PLAN_KEYS:
             if getattr(a, k) in (None, [], "") and k in prev:
                 setattr(a, k, prev[k])
@@ -73,13 +108,14 @@ def cmd_plan(a) -> int:
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "answers").mkdir(exist_ok=True)
-    engines = [e.strip() for e in a.engines.split(",")] if a.engines else list(ENGINES)
+    engines = [e.strip() for e in a.engines.split(",") if e.strip()] if a.engines else list(ENGINES)
     qs = build_questions(a.brand, a.category, a.problem, a.buyer, a.rival)
     today = dt.date.today().isoformat()
     sheet = out / "sheet.csv"
     if sheet.exists() and not a.force:
         print(f"{sheet} exists. Keep last month's file and plan into a new folder, or pass --force.", file=sys.stderr)
         return 1
+    keep_old(sheet)
     with open(sheet, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=FIELDS)
         w.writeheader()
@@ -102,23 +138,56 @@ def cmd_plan(a) -> int:
 
 
 def read_rows(path: Path) -> list[dict]:
-    with open(path, newline="", encoding="utf-8") as fh:
-        return list(csv.DictReader(fh))
+    """Sheet rows. Column names in any case, commas, semicolons or tabs. Stops on a missing column or no rows."""
+    text = read_text(path)
+    first = text.lstrip().split("\n", 1)[0]
+    table = csv.reader(io.StringIO(text, newline=""), delimiter=max(",;\t", key=first.count))
+    head = [re.sub(r"[\s-]+", "_", h.strip().lower()) for h in next(table, [])]
+    missing = [c for c in ("engine", "kind", "named", "cited") if c not in head]
+    if missing:
+        raise Stop(f"{path} has no column {', '.join(missing)}")
+    rows = [dict({f: "" for f in FIELDS}, **dict(zip(head, line))) for line in table if any(c.strip() for c in line)]
+    if not rows:
+        raise Stop(f"{path} has no rows")
+    return rows
+
+
+def name_in(names: list[str], text: str, flags=0) -> bool:
+    """A name as whole words. It may wrap over a line."""
+    return any(re.search(r"(?<![\w])" + r"\s+".join(map(re.escape, n.split())) + r"(?![\w])", text, flags) for n in names if n.strip())
+
+
+def host(domain: str) -> str:
+    """example.com from example.com, www.example.com or https://www.example.com/docs."""
+    d = domain.strip().lower()
+    d = urllib.parse.urlsplit(d if "//" in d else "//" + d).hostname or ""
+    return d[4:] if d.startswith("www.") else d
 
 
 def detect_row(row: dict, text: str, names: list[str], domain: str) -> dict:
-    """Fill named, cited and cited_url from one answer text. A human still judges accuracy."""
+    """Fill named, cited and cited_url from one answer text. A human still judges accuracy.
+
+    named stays empty when the name is there only in another case, cited stays empty without a domain."""
     out = dict(row)
-    found = any(re.search(r"(?<![\w])" + re.escape(n) + r"(?![\w])", text, re.I) for n in names if n)
+    guess = "y" if name_in(names, text) else "" if name_in(names, text, re.I) else "n"
     urls = [u.rstrip(".,;:!?") for u in re.findall(r"https?://[^\s)\]>\"']+", text)]
-    own = [u for u in urls if domain and re.search(r"(^|[/.])" + re.escape(domain.lower()) + r"([/:?#]|$)", u.lower())]
-    out["named"] = out["named"] or ("y" if found else "n")
-    out["cited"] = out["cited"] or ("y" if own else "n")
+    own_host = host(domain) if domain else ""
+
+    def is_own(u):
+        try:
+            h = (urllib.parse.urlsplit(u).hostname or "").lower()
+        except ValueError:
+            return False
+        return h == own_host or h.endswith("." + own_host)
+
+    own = [u for u in urls if own_host and is_own(u)]
+    out["named"] = out["named"] or guess
+    out["cited"] = out["cited"] or (("y" if own else "n") if own_host else "")
     out["cited_url"] = out["cited_url"] or (own[0] if own else "")
     if not out.get("position"):
         items = [ln for ln in text.splitlines() if LIST_ITEM.match(ln)]
         for i, ln in enumerate(items, 1):
-            if any(re.search(r"(?<![\w])" + re.escape(n) + r"(?![\w])", ln, re.I) for n in names if n):
+            if name_in(names, ln):
                 out["position"] = str(i)
                 break
     return out
@@ -135,21 +204,30 @@ def cmd_detect(a) -> int:
     if not names:
         print("pass --brand (and any --alias spellings) so names can be matched", file=sys.stderr)
         return 2
-    done, missing = 0, 0
+    done, missing, look = 0, 0, []
     for i, row in enumerate(rows):
         f = sheet.parent / row["answer_file"]
-        if not f.is_file() or not f.read_text(encoding="utf-8").strip():
+        if not row["answer_file"] or not f.is_file() or not read_text(f).strip():
             missing += 1
             continue
         if a.overwrite:
             row = dict(row, named="", cited="", cited_url="")
-        rows[i] = detect_row(row, f.read_text(encoding="utf-8"), names, a.domain)
+        rows[i] = detect_row(row, read_text(f), names, a.domain)
+        if not rows[i]["named"]:
+            look.append(f"{row['engine']} {row['qid']} repeat {row['repeat'] or 1} ({row['answer_file']})")
         done += 1
+    if not done:
+        raise Stop(f"none of the {missing} answer files is there. Save the answers first")
+    keep_old(out)
     with open(out, "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=FIELDS)
+        w = csv.DictWriter(fh, fieldnames=FIELDS, extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)
     print(f"pre-filled {done} rows, {missing} answers missing. Wrote {out}. Judge 'accurate' and 'named_instead' by hand.")
+    for line in look:
+        print(f"LOOK: {line} has the name only in another case. Is it the brand or an ordinary word? Fill 'named' by hand.")
+    if not host(a.domain or ""):
+        print("NOT CHECKED: 'cited' is empty, because no --domain was given")
     return 0
 
 
@@ -157,10 +235,24 @@ def pct(n: int, d: int) -> str:
     return f"{n}/{d} ({round(100 * n / d)}%)" if d else "0/0"
 
 
-def summarise(rows: list[dict]) -> dict:
-    """Per engine: reach (named on non-brand rows), citations, brand accuracy and who was named instead."""
+def summarise(rows: list[dict], problems: list[str] | None = None) -> dict:
+    """Per engine: reach (named on non-brand rows), citations, brand accuracy and who was named instead.
+
+    Values that cannot be read are not counted and go to problems."""
     by = {}
-    for r in rows:
+    problems = [] if problems is None else problems
+    for no, r in enumerate(rows, 2):
+        r = dict(r, kind=(r.get("kind") or "").strip().lower())
+        for col in ("named", "cited", "accurate"):
+            raw, r[col] = r.get(col), answer(r.get(col))
+            if r[col] == "?" or (r[col] == "partly" and col != "accurate"):
+                problems.append(f"row {no}: {col} is {raw.strip()!r}, not y or n")
+                r[col] = ""
+        if r["kind"] not in REACH_KINDS | {"brand"}:
+            problems.append(f"row {no}: unknown kind {r['kind']!r}, row left out")
+            continue
+        if r["named"] and not r["cited"] and not any(p.startswith(f"row {no}: cited") for p in problems):
+            problems.append(f"row {no}: cited is empty")
         e = by.setdefault(r["engine"], {"reach": [0, 0], "cited": [0, 0], "acc": Counter(), "unfilled": 0,
                                         "rivals": Counter(), "reps": {}, "pos": []})
         if not r.get("named"):
@@ -168,25 +260,32 @@ def summarise(rows: list[dict]) -> dict:
             continue
         if r["kind"] in REACH_KINDS:
             e["reach"][1] += 1
-            hit = r["named"].lower().startswith("y")
+            hit = r["named"] == "y"
             e["reach"][0] += hit
             rp = e["reps"].setdefault(r.get("repeat") or "1", [0, 0])
             rp[0] += hit
             rp[1] += 1
             if hit and (r.get("position") or "").isdigit():
                 e["pos"].append(int(r["position"]))
-            for name in filter(None, (x.strip() for x in r.get("named_instead", "").split(";"))):
+            for name in filter(None, (x.strip() for x in (r.get("named_instead") or "").split(";"))):
                 e["rivals"][name] += 1
-        e["cited"][1] += 1
-        e["cited"][0] += r.get("cited", "").lower().startswith("y")
-        if r["kind"] == "brand" and r.get("accurate"):
-            e["acc"][r["accurate"].lower()] += 1
+        if r["cited"]:
+            e["cited"][1] += 1
+            e["cited"][0] += r["cited"] == "y"
+        if r["kind"] == "brand" and r["accurate"]:
+            e["acc"][r["accurate"]] += 1
     return by
 
 
 def cmd_score(a) -> int:
-    now = summarise(read_rows(Path(a.sheet)))
-    before = summarise(read_rows(Path(a.previous))) if a.previous else {}
+    problems, old = [], []
+    now = summarise(read_rows(Path(a.sheet)), problems)
+    before = summarise(read_rows(Path(a.previous)), old) if a.previous else {}
+    if not any(e["cited"][1] or e["reach"][1] or e["acc"] for e in now.values()):
+        raise Stop(f"no row in {a.sheet} is judged yet: fill 'named' and 'cited'" + (f" ({problems[0]})" if problems else ""))
+    if a.previous:
+        problems += [f"previous sheet, {p}" for p in old]
+        problems += [f"no earlier numbers for {eng}, so it shows no change" for eng in now if eng not in before]
     lines = [f"# AI answer visibility: {Path(a.sheet).name}", "",
              "Reach counts only category, problem, buyer and compare questions. Brand questions measure accuracy.", "",
              "| Engine | Reach | Reach range across repeats | Change | Cited own site | Avg list position | Brand accuracy (y/partly/n) | Named instead | Unfilled |",
@@ -207,11 +306,13 @@ def cmd_score(a) -> int:
         lines.append(f"| {eng} | {pct(*e['reach'])} | {spread} | {change} | {pct(*e['cited'])} | {pos} | "
                      f"{acc['y']}/{acc['partly']}/{acc['n']} | {rivals} | {e['unfilled']} |")
     lines += ["", f"Headline reach across engines: {pct(*total)}"]
+    if problems:
+        lines += ["", "Not counted:"] + [f"- {p}" for p in problems]
     text = "\n".join(lines) + "\n"
     if a.out:
         Path(a.out).write_text(text, encoding="utf-8")
     print(text)
-    return 0
+    return 1 if problems else 0
 
 
 MEMBER = "ai-visibility-analyst-agent"
@@ -298,7 +399,11 @@ def main(argv=None) -> int:
         a.repeats = _pick(a.repeats, facts, "repeats", int, None)
     elif a.cmd == "detect":
         a.domain = a.domain or facts.get("domain", "")
-    return {"plan": cmd_plan, "detect": cmd_detect, "score": cmd_score}[a.cmd](a)
+    try:
+        return {"plan": cmd_plan, "detect": cmd_detect, "score": cmd_score}[a.cmd](a)
+    except (Stop, OSError, ValueError, csv.Error) as e:
+        print(f"answer_check: nothing was checked: {e}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

@@ -2,6 +2,18 @@
 
 All notable changes to AI Visibility Analyst Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.1
+
+Fixes to `answer_check.py`. If your brand is also an ordinary word, run `detect` on last month's answers again before you compare: that reach was too high.
+
+- Fixed: a brand called "Aim" counted as named when an answer said "our aim is to help". Only the brand's own spelling counts now. The same letters in another case leave the cell empty and the row is listed for you to judge.
+- Fixed: `yes`, `TRUE` or `x` in the sheet was counted as no or left out. They are read in any case. A word it cannot read is named, left out of the numbers and gives exit 1.
+- Fixed: `detect` without `--domain`, or with a full address such as `https://www.example.com`, marked every row as not cited. A full address works now and without a domain the cell stays empty.
+- Fixed: a link to another site with your domain in its path counted as a link to you.
+- Fixed: a sheet with no judged rows, no rows or no saved answers passed. That is now exit 2.
+- Fixed: a sheet saved by Excel could not be read.
+- `--force` keeps the old sheet as a dated copy, because it can hold judgements made by hand.
+
 ## v0.5.0
 
 - The worked example is corrected: what it says now follows from its own numbers and sources.
