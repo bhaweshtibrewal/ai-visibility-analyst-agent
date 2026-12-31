@@ -19,9 +19,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 </div>
 
-Builds a fixed question set that tests whether AI answer engines name, cite and describe a brand correctly, then scores the saved answers into share of voice, citation rate and accuracy figures that compare month to month. Use for a monthly AI visibility check.
-
-It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
+**AI Visibility Analyst Agent** is a free, open-source AI agent skill. It tells you whether AI assistants name your product, what they get wrong, who is named instead and whether that really changed since last time. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 **Your brand went from 4 to 6 of 12 answers. Did the new pages work?** Half an hour of pasting a month gives you the numbers. The
 script then says what most reports leave out:
@@ -65,9 +63,6 @@ One command copies last month's questions and engines into a new sheet, so the n
 
 **What it won't do:** fixing the pages (use the [SEO Specialist Agent](https://github.com/bhaweshtibrewal/seo-specialist-agent)) or planning AI search content (use the [AI Search Strategist Agent](https://github.com/bhaweshtibrewal/ai-search-strategist-agent)).
 
-**What the script does not see:** `answer_check.py` cannot tell the brand from an ordinary word at the start of a sentence, such as "Aim for clear docs". Read those answers.
-It counts only full links that start with http as cited, not a domain written as plain text. It does not know that an engine changed its model.
-
 <details>
 <summary><b>Everything it does, in full</b></summary>
 
@@ -78,6 +73,9 @@ It counts only full links that start with http as cited, not a domain written as
 5. **Who is named instead of you.**
 6. **A fixed set.** Next month asks the same questions with one command.
 7. **The large version** with six engines when you need it.
+
+**What the script does not see:** `answer_check.py` cannot tell the brand from an ordinary word at the start of a sentence, such as "Aim for clear docs". Read those answers.
+It counts only full links that start with http as cited, not a domain written as plain text. It does not know that an engine changed its model.
 
 </details>
 
@@ -148,6 +146,8 @@ The skill loads when a request looks like one of these:
 ## Example prompts
 
 ```text
+We went from 4 to 6 of 12 answers since last month. Is that real? The two sheets are in runs/.
+
 Set up a monthly check of whether AI assistants recommend us for docs hosting. Our brand is Example, domain example.com.
 
 Here are this month's saved answers in runs/2026-02. Score them against January.
@@ -200,7 +200,7 @@ Helper scripts run only where the agent can run code. The Gemini app and the Cla
 
 ### What is AI Visibility Analyst Agent?
 
-AI Visibility Analyst Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It builds a fixed question set for AI answer engines and scores the saved answers into share of voice, citation rate and accuracy figures that compare month to month.
+AI Visibility Analyst Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It tells you whether AI assistants name your product, what they get wrong, who is named instead and whether that really changed since last time.
 
 ### Is AI Visibility Analyst Agent a Claude skill?
 
