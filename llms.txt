@@ -1,6 +1,6 @@
 # AI Visibility Analyst Agent
 
-> AI Visibility Analyst Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It builds a fixed question set that tests whether AI answer engines name, cite and describe a brand correctly, then scores the saved answers into share of voice, citation rate and accuracy figures that compare month. Free under Apache-2.0.
+> AI Visibility Analyst Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. Learn whether AI assistants name you and whether last month's rise was real. Starts with a half-hour run: 18 answers from two engines go into one file and a script marks where the brand is named, linked and at which place in the list. Next month it says with an exact test whether the change is real or CANNOT TELL. Free under Apache-2.0.
 
 AI Visibility Analyst Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/ai-visibility-analyst-agent. Apache-2.0. See NOTICE.
