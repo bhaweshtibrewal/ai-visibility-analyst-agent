@@ -2,6 +2,13 @@
 
 All notable changes to AI Visibility Analyst Agent are listed here. Versions follow semantic versioning.
 
+## v0.6.1
+
+- Fixed: `split` lost an answer you had saved by hand when one name stood twice in `paste-here.txt`, for example because an answer quoted that line. The second copy in the same second replaced the first one, although the script said twice that the old file was kept. It now stops before it saves anything and names the line.
+- Fixed: `score --out` wrote over any file, also over the sheet it had just read with your judgements in it. It refuses the sheets it reads and keeps a dated copy of any other file.
+- Fixed: `plan` replaced `questions.md` and `run.json` without a copy when `sheet.csv` was missing.
+- Fixed: a sheet from somebody else could make `detect` read a file outside its folder, and `split` could write into another folder through a link. Both are refused, a file outside counts as missing.
+
 ## v0.6.0
 
 - New: `plan --quick` prepares 18 answers in two assistants and one file to paste them into. `split` cuts that file into the answer files.

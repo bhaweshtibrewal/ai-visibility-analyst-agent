@@ -96,3 +96,61 @@ def test_quick_needs_a_buyer_question_and_from_keeps_it_quick():
         plan(a)
         assert run("plan", "--from", a, "--out", b)[0] == 0
         assert (a / "paste-here.txt").read_text() == (b / "paste-here.txt").read_text()
+
+
+def paste(*blocks):
+    return "\n".join(f"=== answers/{n} | X, new chat ===\nq\n{ac.UNDER}\n{text}\n" for n, text in blocks)
+
+
+def test_two_copies_in_one_second_are_both_kept():
+    with tempfile.TemporaryDirectory() as tmp:
+        f = pathlib.Path(tmp, "a.txt")
+        with contextlib.redirect_stderr(io.StringIO()):
+            for text in ("one", "two", "three"):
+                f.write_text(text)
+                ac.keep_old(f)
+        assert sorted(p.read_text() for p in pathlib.Path(tmp).iterdir()) == ["one", "three", "two"]
+
+
+def test_a_name_that_stands_twice_stops_before_anything_is_saved():
+    with tempfile.TemporaryDirectory() as tmp:
+        d = pathlib.Path(tmp)
+        (d / "answers").mkdir()
+        (d / "answers/a.txt").write_text("ORIGINAL-HAND")
+        (d / "p.txt").write_text(paste(("b.txt", "x"), ("a.txt", "first"), ("a.txt", "second")))
+        rc, out = run("split", d / "p.txt")
+        assert rc == 2 and "stands twice" in out and [p.name for p in (d / "answers").iterdir()] == ["a.txt"] and (d / "answers/a.txt").read_text() == "ORIGINAL-HAND", out
+
+
+def test_nothing_is_read_or_written_outside_the_run():
+    with tempfile.TemporaryDirectory() as tmp:
+        d, far = pathlib.Path(tmp, "run"), pathlib.Path(tmp, "far")
+        d.mkdir()
+        far.mkdir()
+        (d / "answers").symlink_to(far)
+        (d / "p.txt").write_text(paste(("a.txt", "x")))
+        assert run("split", d / "p.txt")[0] == 2 and not list(far.iterdir())
+        (d / "answers").unlink()
+        (d / "answers").mkdir()
+        (d / "answers/a.txt").symlink_to(far / "new.txt")
+        assert run("split", d / "p.txt")[0] == 2 and not list(far.iterdir())
+        (far / "secret.txt").write_text("https://acme.example/token")
+        for name in (far / "secret.txt", "../far/secret.txt"):
+            (d / "sheet.csv").write_text(f"engine,qid,kind,named,cited,answer_file\nX,1,category,,,{name}\n")
+            rc, out = run("detect", d / "sheet.csv", "--brand", "Acme", "--domain", "acme.example", "--profile", "none")
+            assert rc == 2 and not (d / "sheet.detected.csv").exists(), out
+
+
+def test_score_and_plan_never_write_over_a_file():
+    with tempfile.TemporaryDirectory() as tmp:
+        d = pathlib.Path(tmp, "r")
+        s, old = pathlib.Path(tmp, "s.csv"), pathlib.Path(tmp, "note.md")
+        s.write_text("engine,qid,kind,named,cited\nX,1,category,y,n\n")
+        before = s.read_text()
+        assert run("score", s, "--out", s)[0] == 2 and s.read_text() == before
+        old.write_text("MINE")
+        assert run("score", s, "--out", old)[0] == 0 and any(p.read_text() == "MINE" for p in pathlib.Path(tmp).glob("note.md.*.bak"))
+        d.mkdir()
+        (d / "run.json").write_text("MY RUN")
+        (d / "questions.md").write_text("MY QUESTIONS")
+        assert plan(d)[0] == 0 and {p.read_text() for p in d.glob("*.bak")} == {"MY RUN", "MY QUESTIONS"}

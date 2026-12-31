@@ -69,8 +69,12 @@ def read_text(path) -> str:
 
 def keep_old(path: Path) -> None:
     """Move a file that is about to be written again to a dated copy: it can hold judgements made by hand."""
-    if path.exists():
-        copy = path.with_name(f"{path.name}.{dt.datetime.now():%Y-%m-%d-%H%M%S}.bak")
+    if path.exists() or path.is_symlink():
+        stamp, n = f"{path.name}.{dt.datetime.now():%Y-%m-%d-%H%M%S}", 1
+        copy = path.with_name(stamp + ".bak")
+        while copy.exists():  # two copies in one second
+            n += 1
+            copy = path.with_name(f"{stamp}-{n}.bak")
         path.rename(copy)
         print(f"old file kept in {copy}", file=sys.stderr)
 
@@ -154,6 +158,8 @@ def cmd_plan(a) -> int:
     lines = [f"# Questions for {a.brand}", "", "Paste each question exactly as written into a new, empty chat. Store the complete reply in",
              "the file the sheet names, then judge it.", ""]
     lines += [f"- `{qid}` ({kind}): {text}" for qid, kind, text in qs]
+    keep_old(out / "questions.md")
+    keep_old(out / "run.json")
     (out / "questions.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     run = {"brand": a.brand, "category": a.category, "problem": a.problem, "buyer": a.buyer, "rival": a.rival,
            "engines": ",".join(engines), "repeats": a.repeats, "quick": bool(a.quick), "planned_on": today}
@@ -174,6 +180,13 @@ def cmd_split(a) -> int:
     marks = list(PASTE.finditer(text))
     if not marks:
         raise Stop(f"{src} has no line that starts with '=== answers/'. Was it made by plan --quick?")
+    names = [m.group(1) for m in marks]
+    twice = next((n for n in names if names.count(n) > 1), None)
+    if twice:
+        raise Stop(f"the line for {twice} stands twice in {src}. Nothing was saved. Is it quoted in an answer? Change it there")
+    folder = src.parent / "answers"
+    if folder.is_symlink() or any((src.parent / n).is_symlink() for n in names):
+        raise Stop(f"{folder} or a file in it is a link to another place. Nothing was saved")
     wrote, empty = 0, []
     for m, nxt in zip(marks, marks[1:] + [None]):
         name = m.group(1)
@@ -316,7 +329,7 @@ def cmd_detect(a) -> int:
     done, missing, look = 0, 0, []
     for i, row in enumerate(rows):
         f = sheet.parent / row["answer_file"]
-        if not row["answer_file"] or not f.is_file() or not read_text(f).strip():
+        if not row["answer_file"] or not f.resolve().is_relative_to(sheet.parent.resolve()) or not f.is_file() or not read_text(f).strip():
             missing += 1
             continue
         if a.overwrite:
@@ -388,6 +401,9 @@ def summarise(rows: list[dict], problems: list[str] | None = None) -> dict:
 
 def cmd_score(a) -> int:
     problems, old = [], []
+    for used in filter(None, (a.sheet, a.previous)):
+        if a.out and Path(a.out).exists() and Path(a.out).samefile(used):
+            raise Stop(f"--out {a.out} is a sheet that is read here. Give another name")
     now = summarise(read_rows(Path(a.sheet)), problems)
     prev_rows = read_rows(Path(a.previous)) if a.previous else []
     before = summarise(prev_rows, old) if a.previous else {}
@@ -422,6 +438,7 @@ def cmd_score(a) -> int:
         lines += ["", "Not counted:"] + [f"- {p}" for p in problems]
     text = "\n".join(lines) + "\n"
     if a.out:
+        keep_old(Path(a.out))
         Path(a.out).write_text(text, encoding="utf-8")
     print(text)
     return 1 if problems else 0
