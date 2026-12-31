@@ -2,6 +2,12 @@
 
 All notable changes to AI Visibility Analyst Agent are listed here. Versions follow semantic versioning.
 
+## v0.6.2
+
+- The page has a new title: "AI Visibility Analyst: find out what AI tells people about you". What it runs in stands in the first line under it.
+- New part "Make this agent better": how to report a wrong answer or change the text in the browser, without a terminal.
+- `tools/check_repo.py` is the crew's current copy.
+
 ## v0.6.1
 
 - Fixed: `split` lost an answer you had saved by hand when one name stood twice in `paste-here.txt`, for example because an answer quoted that line. The second copy in the same second replaced the first one, although the script said twice that the old file was kept. It now stops before it saves anything and names the line.
