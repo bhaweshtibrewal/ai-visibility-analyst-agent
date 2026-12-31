@@ -21,7 +21,7 @@ inflate the headline. Keep them apart.
 - Use the words buyers use, not the brand's own taglines. Search console queries and sales notes are the best source.
 - One intent per question. "Best X for Y" and "how do I solve Z" are separate rows.
 - Ask for links in at least one category question. It shows whether the engine cites the site, not only the name.
-- Five to twelve questions is enough. More rows means more manual work and less consistency.
+- Four (the quick run) to twelve questions is enough. More rows means more manual work and less consistency.
 - Avoid leading wording such as "is Example the best". It tests nothing.
 - Keep a short note in the run folder on why each buyer question was chosen.
 

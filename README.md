@@ -7,11 +7,11 @@
 
 # AI Visibility Analyst Agent: AI agent skill
 
-<h3>Find out what AI assistants tell buyers about you and who they name instead.</h3>
+<h3>Do AI assistants name you, and did that really change since last month?</h3>
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.1" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/ai-visibility-analyst-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.6.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/ai-visibility-analyst-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -22,6 +22,20 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 Builds a fixed question set that tests whether AI answer engines name, cite and describe a brand correctly, then scores the saved answers into share of voice, citation rate and accuracy figures that compare month to month. Use for a monthly AI visibility check.
 
 It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
+
+**Your brand went from 4 to 6 of 12 answers. Did the new pages work?** Half an hour of pasting a month gives you the numbers. The
+script then says what most reports leave out:
+
+```text
+$ python3 answer_check.py score nov/sheet.csv --previous oct/sheet.csv
+| EngineA | 6/12 (50%) | 50% to 50% | +17 pts | ...
+| EngineB | 3/12 (25%) | 0% to 50%  | -25 pts | ...
+Change since the last run: CANNOT TELL. 8 pairs of question and engine: 2 up, 3 down, 3 equal. A change this
+large comes up by chance in 100 of 100 cases. At least 6 pairs must move the same way and none back.
+```
+
+Shortened, on the invented sheets in `examples/`. `plan --quick` prepares 18 questions for two assistants and one file to paste the
+answers into. No engine is called and no chat is scraped.
 
 ## What it does
 
@@ -52,22 +66,18 @@ One command copies last month's questions and engines into a new sheet, so the n
 **What it won't do:** fixing the pages (use the [SEO Specialist Agent](https://github.com/bhaweshtibrewal/seo-specialist-agent)) or planning AI search content (use the [AI Search Strategist Agent](https://github.com/bhaweshtibrewal/ai-search-strategist-agent)).
 
 **What the script does not see:** `answer_check.py` cannot tell the brand from an ordinary word at the start of a sentence, such as "Aim for clear docs". Read those answers.
-It counts only full links that start with http as cited, not a domain written as plain text.
+It counts only full links that start with http as cited, not a domain written as plain text. It does not know that an engine changed its model.
 
 <details>
 <summary><b>Everything it does, in full</b></summary>
 
-1. Plans a fixed set of brand, category, problem, buyer and comparison questions for each engine, asked N times each (`answer_check.py plan --repeats 3`). Next month `--from` reuses the saved flags in `run.json`.
-2. Guides a person through asking each question in a fresh chat and saving the full answer.
-3. Pre-fills whether each answer named the brand, linked its domain and where it sat in a list (`answer_check.py detect`).
-4. Scores the judged sheet: reach on non-brand questions with its range across repeats, change from last month, citation rate, average list position, brand accuracy against a frozen fact sheet and the brands named instead (`answer_check.py score`).
-5. Turns the gaps into three fixes ordered by distance to being named.
-6. **Self-setup.** On first use it reads `.crew/profile.md` and `.crew/ai-visibility-analyst-agent.md`, detects what
-   it can and asks at most 5 questions with defaults (never a secret, never over your edits).
-
-This member owns the crew's monthly AI-answer run and its CSV schema. Other crew members that need AI answer numbers call its script.
-
-The script uses only the Python standard library and never calls an AI engine. Run the tests with `python3 tests/run_all.py`.
+1. **A half-hour run.** Four buyer questions asked twice in two assistants and one about the brand: 18 answers, one file to paste into.
+2. **Named, linked and at which place in the list**, filled in from the saved answers.
+3. **More, less or CANNOT TELL.** An exact test on each question in each engine, so chance is not sold as progress.
+4. **Wrong facts word for word**, judged against one sheet of facts.
+5. **Who is named instead of you.**
+6. **A fixed set.** Next month asks the same questions with one command.
+7. **The large version** with six engines when you need it.
 
 </details>
 
@@ -115,11 +125,10 @@ Setup lines for other clients are in the [MCP server README](https://github.com/
 
 ## First run
 
-Install it and ask for a task. The first time, it looks for `.crew/profile.md` (facts every crew member shares) and
-`.crew/ai-visibility-analyst-agent.md` (this role's answers). If they are missing it detects what it can from your
-project, asks at most 5 short questions with a default for each and shows what it will save before saving it. Say
-"skip" to use the defaults and get the task done now, or "reconfigure" later to change the answers. It never stores a
-secret (only the name of an environment variable) and never overwrites a line you edited.
+You get a first result from what you paste or point at, before any question. Then the skill reads `.crew/profile.md` (shared
+by every crew member) and `.crew/ai-visibility-analyst-agent.md` if they exist, asks at most 3 short questions with defaults and offers to
+save the answers: the category in the words of buyers, the site and which two assistants the buyers use. Skip any question, or say "reconfigure" later. No secrets are stored, only environment
+variable names.
 
 </details>
 
@@ -272,9 +281,12 @@ Installer commands change between versions. If one fails, check it against your 
 ## Repo layout
 
 ```text
-skills/ai-visibility-analyst-agent/SKILL.md          the workflow (Agent Skills format)
-skills/ai-visibility-analyst-agent/scripts/answer_check.py (plan, detect, score)
-skills/ai-visibility-analyst-agent/references/question design, running the check, reading results
+skills/ai-visibility-analyst-agent/SKILL.md
+    the workflow (Agent Skills format)
+skills/ai-visibility-analyst-agent/references/
+    tables, templates and the worked example
+skills/ai-visibility-analyst-agent/scripts/
+    the scripts the skill runs
 tests/                            offline tests: python3 tests/run_all.py
 AGENTS.md                         the same workflow for other agents
 tools/check_repo.py               lint: leaks, ids, contact details, house style
@@ -290,6 +302,7 @@ CHANGELOG.md                      release notes
 export CHECK_BANNED_WORDS=path/to/banned-words.txt   # your own private list, one word per line, never committed
 python3 tools/check_repo.py --generic   # --generic turns off checks that only apply to video-study repos
 gitleaks detect --source .
+python3 tests/run_all.py   # the tests: standard library only
 pip install skills-ref && agentskills validate skills/ai-visibility-analyst-agent   # the skills-ref package installs agentskills
 ```
 

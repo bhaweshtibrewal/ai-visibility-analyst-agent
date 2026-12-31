@@ -6,8 +6,10 @@ questions and saves each raw answer. This script plans the run, pre-fills what c
 
 Subcommands:
     plan    write the fixed question sheet (one row per question per engine per repeat) and run.json
+            --quick: 2 engines, 4 questions asked twice and one brand question asked once, 18 answers, one file to paste into
+    split   cut that one file into the answer files
     detect  read saved answer files and pre-fill the named, cited and URL columns
-    score   summarise a filled sheet, optionally against last month's sheet
+    score   summarise a filled sheet. With --previous it also says whether the change is more than chance
 
 A brand name counts as named only in its own spelling. The same letters in another case (brand "Aim", answer "our aim
 is") leave the column empty and the row is listed for a person to judge.
@@ -25,6 +27,7 @@ import argparse
 import csv
 import io
 import json
+import math
 import datetime as dt
 import re
 import sys
@@ -35,7 +38,10 @@ from pathlib import Path
 ENGINES = ["ChatGPT", "Claude", "Perplexity", "Gemini", "Copilot", "Google AI Mode"]
 FIELDS = ["run_date", "engine", "qid", "repeat", "kind", "question", "named", "cited", "cited_url", "position",
           "accurate", "named_instead", "answer_file"]
-PLAN_KEYS = ["brand", "category", "problem", "buyer", "rival", "engines", "repeats"]
+PLAN_KEYS = ["brand", "category", "problem", "buyer", "rival", "engines", "repeats", "quick"]
+QUICK_ENGINES = ["ChatGPT", "Gemini"]
+PASTE = re.compile(r"^=== (answers/[\w./-]+\.txt) .*===\s*$", re.M)
+UNDER = "--- paste the whole answer under this line ---"
 LIST_ITEM = re.compile(r"^\s*(?:\d+[.)]|[-*\u2022])\s+")
 REACH_KINDS = {"category", "problem", "buyer", "compare"}
 
@@ -85,6 +91,17 @@ def build_questions(brand: str, category: str, problem: str, buyer: list[str], r
     return rows
 
 
+def quick_questions(qs: list[tuple]) -> list[tuple]:
+    """Four questions that count for reach (your own buyer questions first) and one about the brand."""
+    want = {"category": 2, "problem": 1}
+    chosen = [q for q in qs if q[1] in ("buyer", "compare")][:1]
+    for q in qs:
+        if want.get(q[1], 0):
+            want[q[1]] -= 1
+            chosen.append(q)
+    return chosen + [q for q in qs if q[0] == "brand-1"]
+
+
 def merge_from(a) -> str:
     """Fill unset plan flags from a previous run's run.json. Returns an error message or ''."""
     if a.from_run:
@@ -104,37 +121,129 @@ def cmd_plan(a) -> int:
     if err:
         print(err, file=sys.stderr)
         return 2
-    a.repeats = max(1, int(a.repeats or 1))
+    a.repeats = max(1, int(a.repeats or (2 if a.quick else 1)))
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "answers").mkdir(exist_ok=True)
-    engines = [e.strip() for e in a.engines.split(",") if e.strip()] if a.engines else list(ENGINES)
+    engines = [e.strip() for e in a.engines.split(",") if e.strip()] if a.engines else list(QUICK_ENGINES if a.quick else ENGINES)
     qs = build_questions(a.brand, a.category, a.problem, a.buyer, a.rival)
+    if a.quick:
+        qs = quick_questions(qs)
+        if sum(q[1] in REACH_KINDS for q in qs) < 4:
+            print("the quick run needs one real buyer question (--buyer) or one alternative (--rival)", file=sys.stderr)
+            return 2
     today = dt.date.today().isoformat()
     sheet = out / "sheet.csv"
     if sheet.exists() and not a.force:
         print(f"{sheet} exists. Keep last month's file and plan into a new folder, or pass --force.", file=sys.stderr)
         return 1
     keep_old(sheet)
+    paste, count = [], 0
     with open(sheet, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=FIELDS)
         w.writeheader()
         for eng in engines:
             slug = re.sub(r"[^a-z0-9]+", "-", eng.lower()).strip("-")
             for qid, kind, text in qs:
-                for k in range(1, a.repeats + 1):
+                for k in range(1, (1 if a.quick and kind == "brand" else a.repeats) + 1):
                     name = f"{slug}__{qid}.txt" if a.repeats == 1 else f"{slug}__{qid}__r{k}.txt"
                     w.writerow({"run_date": today, "engine": eng, "qid": qid, "repeat": str(k), "kind": kind,
                                 "question": text, "answer_file": f"answers/{name}"})
+                    count += 1
+                    paste += [f"=== answers/{name} | {eng}, new chat ===", text, UNDER, "", ""]
     lines = [f"# Questions for {a.brand}", "", "Paste each question exactly as written into a new, empty chat. Store the complete reply in",
              "the file the sheet names, then judge it.", ""]
     lines += [f"- `{qid}` ({kind}): {text}" for qid, kind, text in qs]
     (out / "questions.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     run = {"brand": a.brand, "category": a.category, "problem": a.problem, "buyer": a.buyer, "rival": a.rival,
-           "engines": ",".join(engines), "repeats": a.repeats, "planned_on": today}
+           "engines": ",".join(engines), "repeats": a.repeats, "quick": bool(a.quick), "planned_on": today}
     (out / "run.json").write_text(json.dumps(run, indent=2) + "\n", encoding="utf-8")
+    if a.quick:
+        keep_old(out / "paste-here.txt")
+        (out / "paste-here.txt").write_text("\n".join(paste), encoding="utf-8")
+        print(f"planned {count} answers in {len(engines)} engines. Paste them into {out / 'paste-here.txt'}, then run split on it")
+        return 0
     print(f"planned {len(qs)} questions x {len(engines)} engines x {a.repeats} repeats in {sheet} (flags saved to run.json)")
     return 0
+
+
+def cmd_split(a) -> int:
+    """Cut the one paste file into the answer files. An answer file that differs is kept as a dated copy."""
+    src = Path(a.paste)
+    text = read_text(src)
+    marks = list(PASTE.finditer(text))
+    if not marks:
+        raise Stop(f"{src} has no line that starts with '=== answers/'. Was it made by plan --quick?")
+    wrote, empty = 0, []
+    for m, nxt in zip(marks, marks[1:] + [None]):
+        name = m.group(1)
+        if ".." in name or name.count("/") != 1:
+            raise Stop(f"not an answer file of this run: {name}")
+        block = text[m.end():nxt.start() if nxt else len(text)]
+        if UNDER not in block:
+            raise Stop(f"the line '{UNDER}' is missing under {name}")
+        body = block.split(UNDER, 1)[1].strip()
+        if not body:
+            empty.append(name)
+            continue
+        dest = src.parent / name
+        dest.parent.mkdir(exist_ok=True)
+        if dest.exists() and read_text(dest).strip() != body:
+            keep_old(dest)
+        dest.write_text(body + "\n", encoding="utf-8")
+        wrote += 1
+    if not wrote:
+        raise Stop(f"all {len(empty)} places in {src} are empty")
+    print(f"{wrote} answers saved, {len(empty)} empty" + (": " + ", ".join(empty) if empty else ""))
+    return 0
+
+
+def pairs(rows: list[dict]) -> dict:
+    """(engine, qid) -> [times named, times asked], only questions that count for reach and only judged rows."""
+    out = {}
+    for r in rows:
+        named = answer(r.get("named"))
+        if (r.get("kind") or "").strip().lower() in REACH_KINDS and named in ("y", "n"):
+            c = out.setdefault((r["engine"].strip().lower(), (r.get("qid") or "").strip()), [0, 0])
+            c[0] += named == "y"
+            c[1] += 1
+    return out
+
+
+def verdict(before: list[dict], now: list[dict]) -> str:
+    """Is the change in reach more than chance? An exact sign-flip test on pairs (one question in one engine).
+
+    The repeats of one question are alike, so answers are not counted as if each were new evidence. If nothing changed,
+    every pair is as likely to go up as down by the same amount. p is the share of all those ways that give a sum at least
+    as large as the one seen."""
+    old, new = pairs(before), pairs(now)
+    both = sorted(set(old) & set(new))
+    if not both:
+        return "CANNOT TELL: no question was asked in the same engine both times."
+    lcm = 1
+    for k in both:
+        for n in (old[k][1], new[k][1]):
+            lcm = math.lcm(lcm, n)
+    moves = [new[k][0] * lcm // new[k][1] - old[k][0] * lcm // old[k][1] for k in both]
+    up, down = sum(m > 0 for m in moves), sum(m < 0 for m in moves)
+    ways = Counter({0: 1})
+    for m in filter(None, moves):
+        step = Counter()
+        for s, n in ways.items():
+            step[s + m] += n
+            step[s - m] += n
+        ways = step
+    seen = abs(sum(moves))
+    p = sum(n for s, n in ways.items() if abs(s) >= seen) / sum(ways.values())
+    text = (f"{len(both)} pairs of question and engine: {up} up, {down} down, {len(both) - up - down} equal. "
+            f"A change this large comes up by chance in {'less than 1' if p < .01 else round(100 * p)} of 100 cases")
+    left = len(set(old) ^ set(new))
+    text += f" ({left} pairs were asked only once and are left out)." if left else "."
+    if p < 0.05:
+        return ("MORE NAMED. " if sum(moves) > 0 else "LESS NAMED. ") + text
+    need = " At least 6 pairs must move the same way and none back." if len(both) >= 6 else \
+        f" With {len(both)} pairs no change can be told from chance: 6 are needed."
+    return "CANNOT TELL. " + text + need
 
 
 def read_rows(path: Path) -> list[dict]:
@@ -280,7 +389,8 @@ def summarise(rows: list[dict], problems: list[str] | None = None) -> dict:
 def cmd_score(a) -> int:
     problems, old = [], []
     now = summarise(read_rows(Path(a.sheet)), problems)
-    before = summarise(read_rows(Path(a.previous)), old) if a.previous else {}
+    prev_rows = read_rows(Path(a.previous)) if a.previous else []
+    before = summarise(prev_rows, old) if a.previous else {}
     if not any(e["cited"][1] or e["reach"][1] or e["acc"] for e in now.values()):
         raise Stop(f"no row in {a.sheet} is judged yet: fill 'named' and 'cited'" + (f" ({problems[0]})" if problems else ""))
     if a.previous:
@@ -306,6 +416,8 @@ def cmd_score(a) -> int:
         lines.append(f"| {eng} | {pct(*e['reach'])} | {spread} | {change} | {pct(*e['cited'])} | {pos} | "
                      f"{acc['y']}/{acc['partly']}/{acc['n']} | {rivals} | {e['unfilled']} |")
     lines += ["", f"Headline reach across engines: {pct(*total)}"]
+    if a.previous:
+        lines += ["", f"Change since the last run: {verdict(prev_rows, read_rows(Path(a.sheet)))}"]
     if problems:
         lines += ["", "Not counted:"] + [f"- {p}" for p in problems]
     text = "\n".join(lines) + "\n"
@@ -367,6 +479,7 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("plan", help="write the question sheet")
     p.add_argument("--from", dest="from_run", help="a previous run folder; reuse its run.json flags")
+    p.add_argument("--quick", action="store_true", default=None, help="the half-hour version: 18 answers in ChatGPT and Gemini, one file to paste into")
     p.add_argument("--brand")
     p.add_argument("--profile", default=".crew/profile.md", help="crew profile with project facts (default .crew/profile.md; a missing file is fine)")
     p.add_argument("--category", help="the category in the words buyers use")
@@ -377,6 +490,8 @@ def main(argv=None) -> int:
     p.add_argument("--engines", help="comma-separated engine names (default: six common engines)")
     p.add_argument("--out", required=True, help="a new folder for this month's run")
     p.add_argument("--force", action="store_true", help="overwrite an existing sheet in that folder")
+    sp = sub.add_parser("split", help="cut paste-here.txt of a quick run into the answer files")
+    sp.add_argument("paste")
     d = sub.add_parser("detect", help="pre-fill named and cited from saved answers")
     d.add_argument("sheet")
     d.add_argument("--brand", default="")
@@ -395,12 +510,13 @@ def main(argv=None) -> int:
         a.brand = facts.get("name", a.brand)
     if a.cmd == "plan" and not a.from_run:
         a.category = a.category or facts.get("category")
-        a.engines = a.engines or facts.get("engines")
-        a.repeats = _pick(a.repeats, facts, "repeats", int, None)
+        if not a.quick:
+            a.engines = a.engines or facts.get("engines")
+            a.repeats = _pick(a.repeats, facts, "repeats", int, None)
     elif a.cmd == "detect":
         a.domain = a.domain or facts.get("domain", "")
     try:
-        return {"plan": cmd_plan, "detect": cmd_detect, "score": cmd_score}[a.cmd](a)
+        return {"plan": cmd_plan, "split": cmd_split, "detect": cmd_detect, "score": cmd_score}[a.cmd](a)
     except (Stop, OSError, ValueError, csv.Error) as e:
         print(f"answer_check: nothing was checked: {e}", file=sys.stderr)
         return 2

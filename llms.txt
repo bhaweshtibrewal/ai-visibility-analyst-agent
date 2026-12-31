@@ -5,7 +5,7 @@
 AI Visibility Analyst Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/ai-visibility-analyst-agent. Apache-2.0. See NOTICE.
 Made by Bhawesh Tibrewal (https://github.com/bhaweshtibrewal). Help: https://www.linkedin.com/in/bhaweshtibrewal
-Licence: Apache-2.0. Version: 0.5.1. The skill file is the source of truth for the workflow.
+Licence: Apache-2.0. Version: 0.6.0. The skill file is the source of truth for the workflow.
 
 Self-setup: on first use it reads .crew/profile.md and .crew/ai-visibility-analyst-agent.md, detects what it can and asks at most 5 questions with defaults; "reconfigure" asks again.
 
@@ -21,6 +21,12 @@ Self-setup: on first use it reads .crew/profile.md and .crew/ai-visibility-analy
 - [README](https://github.com/bhaweshtibrewal/ai-visibility-analyst-agent/blob/main/README.md): what it does, example prompts, FAQ and every install route
 - [SKILL.md](https://github.com/bhaweshtibrewal/ai-visibility-analyst-agent/blob/main/skills/ai-visibility-analyst-agent/SKILL.md): the full workflow in Agent Skills format
 - [AGENTS.md](https://github.com/bhaweshtibrewal/ai-visibility-analyst-agent/blob/main/AGENTS.md): the same workflow as plain instructions for agents that do not load skills
+- [answer_check.py](https://github.com/bhaweshtibrewal/ai-visibility-analyst-agent/blob/main/skills/ai-visibility-analyst-agent/scripts/answer_check.py): script the skill runs
+- [question-design.md](https://github.com/bhaweshtibrewal/ai-visibility-analyst-agent/blob/main/skills/ai-visibility-analyst-agent/references/question-design.md): reference the skill loads on demand
+- [running-the-check.md](https://github.com/bhaweshtibrewal/ai-visibility-analyst-agent/blob/main/skills/ai-visibility-analyst-agent/references/running-the-check.md): reference the skill loads on demand
+- [reading-results.md](https://github.com/bhaweshtibrewal/ai-visibility-analyst-agent/blob/main/skills/ai-visibility-analyst-agent/references/reading-results.md): reference the skill loads on demand
+- [fact-sheet.md](https://github.com/bhaweshtibrewal/ai-visibility-analyst-agent/blob/main/skills/ai-visibility-analyst-agent/references/fact-sheet.md): reference the skill loads on demand
+- [worked-example.md](https://github.com/bhaweshtibrewal/ai-visibility-analyst-agent/blob/main/skills/ai-visibility-analyst-agent/references/worked-example.md): reference the skill loads on demand
 
 ## Install
 

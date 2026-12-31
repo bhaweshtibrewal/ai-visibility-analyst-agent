@@ -23,10 +23,25 @@ Keep `runs/<yyyy-mm>/engine-log.csv` so month-to-month changes can be explained.
 
 A change in any column other than date breaks comparability for that engine. Say so in the score note.
 
-## Repeats
+## How large must a change be?
 
-Answers vary between runs. Use `--repeats 3` for the monthly check. The score shows reach as a range across repeats.
-A change smaller than that range is noise, not a trend.
+The repeats of one question in one engine are alike, so ten answers to one question are not ten pieces of evidence. `score
+--previous` compares pairs: one question in one engine, this run against the last. If nothing changed, each pair could as well
+have gone the other way. The script counts all those ways.
+
+| Pairs that moved, all one way | A change like this by chance, of 100 cases | What you may say |
+|---|---|---|
+| 3 | 25 | Nothing |
+| 4 | 13 (12.5) | Nothing |
+| 5 | 6 | Nothing yet. Ask again next month |
+| 6 | 3 | Named more often (or less often) |
+| 8 | under 1 | The same, with more confidence |
+
+Computed: 2 divided by 2 to the power of the number of pairs. Every pair that moves back makes it weaker. The line at 5 of 100
+is a custom, not a law. Two things it cannot know: an engine that got a new version and a day with odd answers.
+
+The quick run has 8 pairs (4 questions, 2 engines). It shows a large change only. For smaller ones ask more questions, not more
+repeats.
 
 ## Rules that keep the numbers honest
 

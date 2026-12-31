@@ -2,6 +2,13 @@
 
 All notable changes to AI Visibility Analyst Agent are listed here. Versions follow semantic versioning.
 
+## v0.6.0
+
+- New: `plan --quick` prepares 18 answers in two assistants and one file to paste them into. `split` cuts that file into the answer files.
+- New: `score --previous` ends with MORE NAMED, LESS NAMED or CANNOT TELL. It is an exact test on pairs of question and engine, so a rise that chance explains is no longer shown as progress.
+- New: `references/running-the-check.md` has a table of how large a change must be.
+- Changed: `SKILL.md` is shorter and starts with a result. The set-up asks 3 questions in place of 5.
+
 ## v0.5.1
 
 Fixes to `answer_check.py`. If your brand is also an ordinary word, run `detect` on last month's answers again before you compare: that reach was too high.
