@@ -2,6 +2,10 @@
 
 All notable changes to AI Visibility Analyst Agent are listed here. Versions follow semantic versioning.
 
+## v0.6.4
+
+- `detect` now counts the list position among the options only. Before, the points written under each option were counted too: the second option with two points above it came out as 4.
+
 ## v0.6.3
 
 - The public text no longer names specific AI tools: it says any AI assistant or agent.

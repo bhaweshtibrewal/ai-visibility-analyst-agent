@@ -151,3 +151,9 @@ def test_plan_reads_profile():
             assert ac.main(["plan", "--out", "r2", "--problem", "losing notes"]) == 0
         assert "Example Notes" in pathlib.Path("r2/run.json").read_text(encoding="utf-8")
     _in_empty_dir(body)
+
+
+def test_position_skips_the_points_under_each_option():
+    row = {f: "" for f in ac.FIELDS}
+    text = "Top options:\n1. **Tool A**\n   - good for wikis\n   - free plan\n2. **Example**\n   - fast\n"
+    assert ac.detect_row(row, text, ["Example"], "")["position"] == "2"

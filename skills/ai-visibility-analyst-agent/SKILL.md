@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/ai-visibility-analyst-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.6.3"
+  version: "0.6.4"
 ---
 
 # AI Visibility Analyst Agent

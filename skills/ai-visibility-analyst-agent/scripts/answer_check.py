@@ -308,6 +308,8 @@ def detect_row(row: dict, text: str, names: list[str], domain: str) -> dict:
     out["cited_url"] = out["cited_url"] or (own[0] if own else "")
     if not out.get("position"):
         items = [ln for ln in text.splitlines() if LIST_ITEM.match(ln)]
+        outer = min((len(ln) - len(ln.lstrip()) for ln in items), default=0)
+        items = [ln for ln in items if len(ln) - len(ln.lstrip()) == outer]  # points under an option are not options
         for i, ln in enumerate(items, 1):
             if name_in(names, ln):
                 out["position"] = str(i)
