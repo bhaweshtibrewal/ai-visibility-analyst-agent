@@ -1,19 +1,19 @@
 # AI Visibility Analyst Agent
 
-> AI Visibility Analyst Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. Learn whether AI assistants name you and whether last month's rise was real. Starts with a half-hour run: 18 answers from two engines go into one file and a script marks where the brand is named, linked and at which place in the list. Next month it says with an exact test whether the change is real or CANNOT TELL. Free under Apache-2.0.
+> AI Visibility Analyst Agent: an AI agent skill for any AI assistant or agent. Learn whether AI assistants name you and whether last month's rise was real. Starts with a half-hour run: 18 answers from two engines go into one file and a script marks where the brand is named, linked and at which place in the list. Next month it says with an exact test whether the change is real or CANNOT TELL. Free under Apache-2.0.
 
 AI Visibility Analyst Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/ai-visibility-analyst-agent. Apache-2.0. See NOTICE.
 Made by Bhawesh Tibrewal (https://github.com/bhaweshtibrewal). Help: https://www.linkedin.com/in/bhaweshtibrewal
-Licence: Apache-2.0. Version: 0.6.2. The skill file is the source of truth for the workflow.
+Licence: Apache-2.0. Version: 0.6.3. The skill file is the source of truth for the workflow.
 
 Self-setup: on first use it reads .crew/profile.md and .crew/ai-visibility-analyst-agent.md, detects what it can and asks at most 5 questions with defaults; "reconfigure" asks again.
 
 ## Use it with
 
-- Claude Code, the Claude apps and the Claude API: load `skills/ai-visibility-analyst-agent/SKILL.md` (Agent Skills format)
-- ChatGPT (Business, Enterprise, Healthcare and Edu) and the Gemini app: upload the skill folder as a skill
-- Codex, Antigravity, Gemini CLI, Cursor (now Grok Build), GitHub Copilot, Devin Desktop, OpenCode and goose: copy the folder into `.agents/skills/`
+- Any AI assistant or agent that loads the Agent Skills format: load `skills/ai-visibility-analyst-agent/SKILL.md`
+- A chat assistant that takes skill uploads: upload the skill folder as a skill
+- A coding agent or a local agent: copy the folder into `.agents/skills/`
 - Any other agent: follow `AGENTS.md`
 
 ## Docs
@@ -31,7 +31,7 @@ Self-setup: on first use it reads .crew/profile.md and .crew/ai-visibility-analy
 ## Install
 
 - Skills installer: `npx skills add bhaweshtibrewal/ai-visibility-analyst-agent`
-- Claude Code: `/plugin marketplace add bhaweshtibrewal/ai-visibility-analyst-agent` then `/plugin install ai-visibility-analyst-agent@ai-visibility-analyst-agent`
+- A plugin marketplace: `/plugin marketplace add bhaweshtibrewal/ai-visibility-analyst-agent` then `/plugin install ai-visibility-analyst-agent@ai-visibility-analyst-agent`
 
 ## Optional
 

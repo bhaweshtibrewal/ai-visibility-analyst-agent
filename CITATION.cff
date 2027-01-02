@@ -2,28 +2,23 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata below."
 type: software
 title: "AI Visibility Analyst Agent"
-abstract: "AI Visibility Analyst Agent: an open-source AI crew member for Claude Code and any agent that reads AGENTS.md. Job title: AI Visibility Analyst. It runs a fixed monthly question set across AI answer engines and scores reach, citations, brand accuracy and who was named instead. Apache-2.0."
+abstract: "AI Visibility Analyst Agent: an open-source AI crew member for any AI assistant or agent, including any that reads AGENTS.md. Job title: AI Visibility Analyst. It runs a fixed monthly question set across AI answer engines and scores reach, citations, brand accuracy and who was named instead. Apache-2.0."
 authors:
   - given-names: "Bhawesh"
     family-names: "Tibrewal"
 repository-code: "https://github.com/bhaweshtibrewal/ai-visibility-analyst-agent"
 url: "https://github.com/bhaweshtibrewal/ai-agents"
 license: Apache-2.0
-version: "0.6.2"
-date-released: 2027-01-01
+version: "0.6.3"
+date-released: 2027-01-02
 keywords:
   - "AI Visibility Analyst AI agent"
   - "AI answer visibility"
   - "generative engine optimization"
   - "brand citations in AI answers"
   - "ai visibility analyst agent skill"
-  - "Claude Code skill"
+  - "AI agent skill"
   - "AI crew member"
   - "open-source AI agent"
-  - "AI agent skill"
   - "Agent Skills format"
-  - "Claude skill"
-  - "ChatGPT skill"
-  - "Gemini skill"
-  - "Codex skill"
   - "AGENTS.md"
